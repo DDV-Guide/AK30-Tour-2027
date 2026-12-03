@@ -936,7 +936,7 @@ button.stat.pl-filter{font:inherit;color:inherit;cursor:pointer;width:100%;text-
       <li><a href="#courses">Plätze</a></li>
       <li><a href="#players">Spieler</a></li>
       <li><a class="nav-comp" href="#jdc">John Deere Cup</a></li>
-      <li><a class="nav-comp" href="#rydercup">Ryder Cup - Infos &amp; Teams</a></li><li><a class="nav-comp" href="#rydercup-ergebnisse">Ryder Cup Ergebnisse</a></li>
+      <li><a class="nav-comp" href="#rydercup">Ryder Cup - Infos &amp; Teams</a></li><li><a class="nav-comp" href="#rydercup-ergebnisse">Ryder Cup Flights &amp; Results</a></li>
       <li><a href="#draw">🔒 Auslosung</a></li>
     </ul>
   </nav>
@@ -999,15 +999,15 @@ button.stat.pl-filter{font:inherit;color:inherit;cursor:pointer;width:100%;text-
 
   <section id="page-rydercup" data-page="rydercup" aria-labelledby="h-rydercup" hidden>
     <div class="page-head"><h1 id="h-rydercup" tabindex="-1">Ryder Cup - Infos &amp; Teams</h1><p id="rcSub">Team Green gegen Team White</p></div>
-    <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup" aria-current="page">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse">Ergebnisse</a></nav>
+    <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup" aria-current="page">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse">Flights &amp; Results</a></nav>
 <div id="rcContent"><div class="empty">Der Ryder-Cup-Spielstand folgt in Kürze.</div></div>
   </section>
 
 
 
 <section data-page="rydercup-ergebnisse" hidden aria-labelledby="h-rydercup-ergebnisse">
-  <header class="page-head"><h1 id="h-rydercup-ergebnisse" tabindex="-1">Ryder Cup Ergebnisse</h1><p>Gesamtspielstand, Match-Ergebnisse und Einzelwertung</p></header>
-  <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse" aria-current="page">Ergebnisse</a></nav>
+  <header class="page-head"><h1 id="h-rydercup-ergebnisse" tabindex="-1">Ryder Cup Flights &amp; Results</h1><p>Gesamtspielstand, Match-Ergebnisse und Einzelwertung</p></header>
+  <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse" aria-current="page">Flights &amp; Results</a></nav>
 <div id="rcResultsContent"></div>
 </section>
 </main>
@@ -1566,7 +1566,7 @@ var TILES = [
   ['jdc', '🏆', 'John Deere Cup', 'Einzelwertung', 'comp'],
   ['rydercup', '⚔️', 'Ryder Cup - Infos & Teams', 'Green vs. White', 'comp'],
 
-  ['rydercup-ergebnisse', '🏆', 'Ryder Cup Ergebnisse', 'Spielstand & Einzelwertung', ''],
+  ['rydercup-ergebnisse', '🏆', 'Ryder Cup Flights & Results', 'Flights, Startzeiten & Ergebnisse', ''],
   ['draw', '🔒', 'Auslosung', 'Nur für Kapitäne', 'locked']
 ];
 /** Gruppenfoto AK30 Tour 2026 (eingebettet) */
@@ -3556,7 +3556,7 @@ function renderAll() {
  * ===================================================================== */
 var ROUTES = {
   home: 'Start', schedule: 'Ablaufplan', costs: 'Kostenübersicht', accommodation: 'Unterkunft', courses: 'Golfplätze', players: 'Spieler',
-  jdc: 'John Deere Cup', rydercup: 'Ryder Cup - Infos & Teams', 'rydercup-ergebnisse': 'Ryder Cup Ergebnisse', draw: 'Teamauslosung'
+  jdc: 'John Deere Cup', rydercup: 'Ryder Cup - Infos & Teams', 'rydercup-ergebnisse': 'Ryder Cup Flights & Results', draw: 'Teamauslosung'
 };
 function currentRoute() {
   var h = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
@@ -3627,6 +3627,8 @@ function renderRyderCup() {
 /* Persistent in-session participant filter; totals always refer to the full roster. */
 var playerStatusFilter='all';
 function renderPlayers() {
+  var previous=document.querySelectorAll('#playersContent .pl-filter-status, #playersContent [data-player-filter-empty]');
+  for(var i=0;i<previous.length;i++) previous[i].parentNode.removeChild(previous[i]);
   renderPlayersBase();
   var root=document.getElementById('playersContent'), stats=root.querySelector('.pl-stats');
   if(!stats) return;
@@ -3640,21 +3642,17 @@ function renderPlayers() {
     if(key==='all')button.setAttribute('aria-label','Alle Spieler anzeigen');
     old.parentNode.replaceChild(button,old);
   });
-  var declined=tab('Players').filter(function(p){return participation(p)==='declined';}).length;
   var bar=document.createElement('div');bar.className='pl-filter-status';
-  var btn=document.createElement('button');btn.type='button';btn.className='btn ghost pl-filter';
-  btn.setAttribute('data-player-status','declined');btn.setAttribute('aria-pressed',String(playerStatusFilter==='declined'));
-  btn.setAttribute('aria-controls','playersFilteredList');btn.textContent='Abgesagt ('+declined+')';bar.appendChild(btn);
   var info=document.createElement('span');info.setAttribute('role','status');
   var shown=tab('Players').filter(function(p){return playerStatusFilter==='all'||participation(p)===playerStatusFilter;}).length;
-  info.textContent=(playerStatusFilter==='all'?'Alle Spieler':PART_LABEL[playerStatusFilter])+': '+shown+' von '+tab('Players').length;
+  info.textContent=shown+' Spieler angezeigt';
   bar.appendChild(info);stats.insertAdjacentElement('afterend',bar);
-  var list=root.querySelector('.plist');if(list){list.id='playersFilteredList';if(!shown){var empty=document.createElement('p');empty.className='muted';empty.textContent='Keine Spieler mit diesem Status.';list.insertAdjacentElement('afterend',empty);}}
+  var list=root.querySelector('.plist');if(list){list.id='playersFilteredList';if(!shown){var empty=document.createElement('p');empty.className='muted';empty.setAttribute('data-player-filter-empty','');empty.textContent='Keine Spieler mit diesem Status.';list.insertAdjacentElement('afterend',empty);}}
 }
 document.addEventListener('click',function(e){
   var btn=e.target.closest('[data-player-status]');if(!btn)return;
   var key=btn.getAttribute('data-player-status');
-  if(['all','confirmed','open','declined'].indexOf(key)<0)return;
+  if(['all','confirmed','open'].indexOf(key)<0)return;
   playerStatusFilter=key;renderPlayers();
   var active=document.querySelector('[data-player-status="'+key+'"]');if(active)active.focus();
 });
