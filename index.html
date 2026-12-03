@@ -910,14 +910,10 @@ button.stat.pl-filter{font:inherit;color:inherit;cursor:pointer;width:100%;text-
 .pl-filter:hover{box-shadow:0 0 0 2px var(--gold)}
 .pl-filter-status{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0;color:var(--muted)}
 .rc-page-links{margin:0 0 20px}
-.rc-flight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
-.rc-flight-card{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface-2)}
-.rc-flight-card>h3{padding:14px;margin:0;color:var(--gold-strong);border-bottom:1px solid var(--border)}
-.rc-flight-match{padding:12px}.rc-flight-match+.rc-flight-match{border-top:1px dashed var(--border)}
-.rc-flight-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rc-flight-side{border-left:4px solid;padding-left:9px;min-width:0}
-.rc-flight-side h4{font-size:1rem;margin-bottom:10px}
-.rc-flight-side .pp{margin-bottom:8px;overflow-wrap:anywhere}
+</style>
+<style>
+.rc-page-links a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:#17211C}
+.rc-page-links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
 </style>
 </head>
 <body>
@@ -940,7 +936,7 @@ button.stat.pl-filter{font:inherit;color:inherit;cursor:pointer;width:100%;text-
       <li><a href="#courses">Plätze</a></li>
       <li><a href="#players">Spieler</a></li>
       <li><a class="nav-comp" href="#jdc">John Deere Cup</a></li>
-      <li><a class="nav-comp" href="#rydercup">Ryder Cup - Infos &amp; Teams</a></li><li><a class="nav-comp" href="#rydercup-flights">Ryder Cup - Flights</a></li><li><a class="nav-comp" href="#rydercup-ergebnisse">Ryder Cup Ergebnisse</a></li>
+      <li><a class="nav-comp" href="#rydercup">Ryder Cup - Infos &amp; Teams</a></li><li><a class="nav-comp" href="#rydercup-ergebnisse">Ryder Cup Ergebnisse</a></li>
       <li><a href="#draw">🔒 Auslosung</a></li>
     </ul>
   </nav>
@@ -1003,17 +999,16 @@ button.stat.pl-filter{font:inherit;color:inherit;cursor:pointer;width:100%;text-
 
   <section id="page-rydercup" data-page="rydercup" aria-labelledby="h-rydercup" hidden>
     <div class="page-head"><h1 id="h-rydercup" tabindex="-1">Ryder Cup - Infos &amp; Teams</h1><p id="rcSub">Team Green gegen Team White</p></div>
-    <div id="rcContent"><div class="empty">Der Ryder-Cup-Spielstand folgt in Kürze.</div></div>
+    <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup" aria-current="page">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse">Ergebnisse</a></nav>
+<div id="rcContent"><div class="empty">Der Ryder-Cup-Spielstand folgt in Kürze.</div></div>
   </section>
 
 
-<section data-page="rydercup-flights" hidden aria-labelledby="h-rydercup-flights">
-  <header class="page-head"><h1 id="h-rydercup-flights" tabindex="-1">Ryder Cup - Flights</h1><p>Startzeiten und Paarungen aller Runden</p></header>
-  <div id="rcFlightsContent"></div>
-</section>
+
 <section data-page="rydercup-ergebnisse" hidden aria-labelledby="h-rydercup-ergebnisse">
   <header class="page-head"><h1 id="h-rydercup-ergebnisse" tabindex="-1">Ryder Cup Ergebnisse</h1><p>Gesamtspielstand, Match-Ergebnisse und Einzelwertung</p></header>
-  <div id="rcResultsContent"></div>
+  <nav class="btnrow rc-page-links" aria-label="Ryder-Cup-Navigation"><a class="btn ghost" href="#rydercup">Infos &amp; Teams</a><a class="btn ghost" href="#rydercup-ergebnisse" aria-current="page">Ergebnisse</a></nav>
+<div id="rcResultsContent"></div>
 </section>
 </main>
 
@@ -1570,7 +1565,7 @@ var TILES = [
   ['players', '👥', 'Spieler', 'Handicaps & Zusagen'],
   ['jdc', '🏆', 'John Deere Cup', 'Einzelwertung', 'comp'],
   ['rydercup', '⚔️', 'Ryder Cup - Infos & Teams', 'Green vs. White', 'comp'],
-  ['rydercup-flights', '⛳', 'Ryder Cup - Flights', 'Startzeiten & Paarungen', ''],
+
   ['rydercup-ergebnisse', '🏆', 'Ryder Cup Ergebnisse', 'Spielstand & Einzelwertung', ''],
   ['draw', '🔒', 'Auslosung', 'Nur für Kapitäne', 'locked']
 ];
@@ -3560,7 +3555,7 @@ function renderAll() {
  * ===================================================================== */
 var ROUTES = {
   home: 'Start', schedule: 'Ablaufplan', costs: 'Kostenübersicht', accommodation: 'Unterkunft', courses: 'Golfplätze', players: 'Spieler',
-  jdc: 'John Deere Cup', rydercup: 'Ryder Cup - Infos & Teams', 'rydercup-flights': 'Ryder Cup - Flights', 'rydercup-ergebnisse': 'Ryder Cup Ergebnisse', draw: 'Teamauslosung'
+  jdc: 'John Deere Cup', rydercup: 'Ryder Cup - Infos & Teams', 'rydercup-ergebnisse': 'Ryder Cup Ergebnisse', draw: 'Teamauslosung'
 };
 function currentRoute() {
   var h = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
@@ -3622,43 +3617,11 @@ function initTheme() {
  * START
  * ===================================================================== */
 
-/* Ryder Cup: three views backed by the same unchanged Sheet data. */
-function rcPageLinksHtml() {
-  return '<div class="btnrow rc-page-links" aria-label="Ryder-Cup-Bereiche">'+
-    '<a class="btn ghost" href="#rydercup">Infos &amp; Teams</a>'+
-    '<a class="btn ghost" href="#rydercup-flights">Flights &amp; Startzeiten</a>'+
-    '<a class="btn ghost" href="#rydercup-ergebnisse">Ergebnisse</a></div>';
-}
+/* Ryder Cup: two views backed by the same unchanged Sheet data. */
 function renderRyderCup() {
   var el=document.getElementById('rcContent'), nd=noDataState('Ryder Cup');
-  patch(el, nd || (rcPageLinksHtml()+rcModeHtml()+rcTeamsHtml()));
-  renderRyderFlights();
+  patch(el, nd || (rcModeHtml()+rcTeamsHtml()));
   renderRyderResults();
-}
-function renderRyderFlights() {
-  var el=document.getElementById('rcFlightsContent'), nd=noDataState('Die Flights');
-  if(nd) return patch(el,nd);
-  var B=rcBoard(), t1=teamStyle('Team1'), t2=teamStyle('Team2');
-  var html=rcPageLinksHtml();
-  B.rounds.forEach(function(r,ri){
-    var cs=r.course, tees=rcRoundTees(r.no-1), pf=r.mode.perFlight||1;
-    var meta=[cs&&has(f(cs,'Day'))?fmtDateLong(f(cs,'Day')):'',r.mode.part,cs?f(cs,'Name'):''].filter(has).join(' · ');
-    html+='<section class="card"><h2>Runde '+esc(r.no)+' · '+esc(r.mode.title)+'</h2><p class="muted">'+esc(meta)+'</p><div class="rc-flight-grid">';
-    var groups=[];
-    r.slots.forEach(function(sl){var ix=Math.floor((sl.no-1)/pf);(groups[ix]||(groups[ix]=[])).push(sl);});
-    groups.forEach(function(slots,fi){
-      html+='<section class="rc-flight-card"><h3>Flight '+(fi+1)+' · '+(tees[fi]?esc(tees[fi])+' Uhr':'Startzeit offen')+'</h3>';
-      slots.forEach(function(sl){
-        var m=sl.m;
-        html+='<div class="rc-flight-match">'+(pf>1?'<p class="muted">Einzel '+esc(sl.no)+'</p>':'')+
-          '<div class="rc-flight-teams"><div class="rc-flight-side" style="border-color:'+t1.color+'"><h4>Team '+esc(t1.name)+'</h4>'+rcSideHtml(m&&m.t1,B.pidx)+'</div>'+
-          '<div class="rc-flight-side" style="border-color:'+t2.color+'"><h4>Team '+esc(t2.name)+'</h4>'+rcSideHtml(m&&m.t2,B.pidx)+'</div></div></div>';
-      });
-      html+='</section>';
-    });
-    html+='</div></section>';
-  });
-  patch(el,html);
 }
 /* Persistent in-session participant filter; totals always refer to the full roster. */
 var playerStatusFilter='all';
