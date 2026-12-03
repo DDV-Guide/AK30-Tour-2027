@@ -2850,16 +2850,17 @@ function renderRyderResults() {
       '<h3 id="' + hid + '" style="margin:2px 0">' + esc(r.mode.title) + '</h3><p class="muted" style="margin:0;font-size:.88rem">' + esc(meta) + '</p></div>' +
       '<div class="rr-pts"><span class="tpill" style="background:' + t1.color + ';color:' + t1.text + '">' + esc(t1.name) + ' ' + V('rc.r' + r.no + '.1', fmtPts(r.p1)) + '</span>' +
       '<span class="tpill" style="background:' + t2.color + ';color:' + t2.text + '">' + V('rc.r' + r.no + '.2', fmtPts(r.p2)) + ' ' + esc(t2.name) + '</span></div></div>' +
-      '<p class="rr-sum">' + (r.mode.perFlight > 1 && !r.done ? Math.ceil(r.slots.length / r.mode.perFlight) + ' Flights · je ' + r.mode.perFlight + ' Einzel · ' : (!r.done ? r.slots.length + ' Flights · ' : '')) + (r.done ? (r.allDone ? 'Match ' + r.no + ' abgeschlossen' : r.done + ' von ' + r.slots.length + ' Paarungen entschieden') + ' · <strong>Gesamtstand: ' + esc(t1.name) + ' ' + esc(fmtPts(r.cum1)) + ' : ' + esc(fmtPts(r.cum2)) + ' ' + esc(t2.name) + '</strong>'
-        : r.slots.length + ' Paarungen · ' + r.slots.length + ' Punkte zu vergeben') + '</p>' +
+      '<p class="rr-sum">' + Math.ceil(r.slots.length / (r.mode.perFlight || 1)) + ' Flights · ' + r.slots.length + ' Paarungen · ' + r.slots.length + ' Punkte insgesamt' +
+      (r.mode.perFlight > 1 ? ' · je ' + r.mode.perFlight + ' Einzel pro Flight' : '') +
+      (r.done ? ' · ' + (r.allDone ? 'Runde ' + r.no + ' abgeschlossen' : r.done + ' von ' + r.slots.length + ' Paarungen entschieden') + ' · <strong>Gesamtstand: ' + esc(t1.name) + ' ' + esc(fmtPts(r.cum1)) + ' : ' + esc(fmtPts(r.cum2)) + ' ' + esc(t2.name) + '</strong>' : ' · noch keine Paarung entschieden') + '</p>' +
       '<div class="pairs" role="table" aria-label="Paarungen Match ' + r.no + '">' +
       '<div class="pair ph" role="row"><span role="columnheader">#</span><span role="columnheader">Team ' + esc(t1.name) + '</span><span role="columnheader" class="pc">Ergebnis</span><span role="columnheader" class="pr">Team ' + esc(t2.name) + '</span></div>' +
       (function () { tees = rcRoundTees(r.no - 1); return ''; })() +
       r.slots.map(function (sl) {
         var m = sl.m, res = rcResultText(m), k = 'rc.m' + r.no + '.' + sl.no, pf = r.mode.perFlight || 1;
         var fno = Math.floor((sl.no - 1) / pf) + 1, ftee = tees[fno - 1];
-        var flHead = (sl.no - 1) % pf === 0 ? '<div class="pair-fl" role="row"><span role="cell">Flight ' + fno + (ftee ? ' – ' + V(k + 't', ftee) + ' Uhr' : '') + '</span></div>' : '';
-        return '' + '<div class="pair" role="row"><span class="pn" role="cell">' + sl.no + '</span>' +
+        var flHead = (sl.no - 1) % pf === 0 ? '<div class="pair-fl" role="row"><span role="cell">Flight ' + fno + ' – Tee Time: ' + (ftee ? V(k + 't', ftee) + ' Uhr' : 'noch offen') + '</span></div>' : '';
+        return flHead + '<div class="pair" role="row"><span class="pn" role="cell">' + sl.no + '</span>' +
           '<span class="side s1' + (res.cls === 'w1' ? ' win' : '') + '" role="cell" style="--tc:' + t1.color + '">' + rcSideHtml(m && m.t1, B.pidx) + '</span>' +
           '<span class="pres ' + res.cls + '" role="cell">' + (res.cls === 'w1' ? '<small>◀ ' + esc(t1.name) + '</small>' : res.cls === 'w2' ? '<small>' + esc(t2.name) + ' ▶</small>' : '') + V(k, res.txt) + '</span>' +
           '<span class="side s2' + (res.cls === 'w2' ? ' win' : '') + '" role="cell" style="--tc:' + t2.color + '">' + rcSideHtml(m && m.t2, B.pidx) + '</span></div>';
